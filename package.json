@@ -1,0 +1,50 @@
+{
+  "name": "huntra-backtest",
+  "version": "0.1.0",
+  "description": "The Huntra backtest engine for perps strategies on Lighter data: seen and unseen split, luck bar, five checks and a report hash.",
+  "license": "Apache-2.0",
+  "author": "Huntra",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "test:live": "HUNTRA_LIVE=1 node --test tests/live.test.ts",
+    "prepare": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huntra-labs/huntra-backtest.git"
+  },
+  "homepage": "https://github.com/huntra-labs/huntra-backtest",
+  "keywords": [
+    "huntra",
+    "backtest",
+    "perps",
+    "lighter",
+    "robinhood-chain",
+    "trading",
+    "overfitting"
+  ],
+  "devDependencies": {
+    "@types/node": "26.1.1",
+    "typescript": "5.9.3"
+  },
+  "bin": {
+    "huntra-backtest": "dist/cli.js"
+  }
+}
