@@ -1,7 +1,7 @@
 # huntra-backtest
 
 The backtest engine of [Huntra](https://dapp.huntra.app) for perps strategies on Lighter data.
-It is the same engine as the backtest studio (`huntra-engine/0.1`). The same data and the same strategy give the same report hash.
+It is the same engine as the backtest app (`huntra-engine/0.1`). The same data and the same strategy give the same report hash.
 
 - Four rules: trend, breakout, mean reversion, funding fade.
 - Fees, slippage, hourly funding, liquidation at the maintenance margin, and a drawdown stop.
@@ -81,7 +81,7 @@ huntra-backtest --data <file> (--starter <id> | --strategy <file>) [options]
 | `--starter <id>` | `btc-trend`, `eth-breakout`, `spy-reversion`, `xau-trend`, `nvda-breakout`, `hype-funding`. The market comes from the data. |
 | `--strategy <file>` | A strategy JSON file, or a proof file with a `strategy` field. |
 | `--attempts <n>` | Versions that you tried, the failed ones too. Default 1. More attempts make the luck bar higher. |
-| `--search` | Try the 25 grid pairs on seen data first. They count as 25 attempts, as in the studio. |
+| `--search` | Try the 25 grid pairs on seen data first. They count as 25 attempts, as in the app. |
 | `--walk <n>` | Also run a walk-forward test with n windows. |
 | `--stability` | Also score the grid neighbours of the strategy on seen data. |
 | `--curve <file>` | Write the equity curve as CSV. |
@@ -107,7 +107,7 @@ A strategy file:
 | `maxDrawdown` | % from 1 to 90. At this drawdown the position closes and no new trade starts. |
 | `slippageBps` | 0 to 100 |
 
-## Library features that the studio does not show
+## Library features that the app does not show
 
 These are library and CLI features. They are not part of the report and they do not change the report hash.
 
@@ -135,7 +135,7 @@ Stability: 0 of 4 neighbours with a score above 0, worst score -0.52
 | `backtest(data, strategy, attempts)` | The report, the runs on seen and unseen data, the bars and the trades. |
 | `search(data, strategy)` | The best grid pair on seen data. The unseen data is not read. |
 | `parse(x)` | Checks a strategy and drops unknown fields. |
-| `strategyHash(s)`, `reportHash(body)`, `dataHash(bars)` | The hashes of the studio. |
+| `strategyHash(s)`, `reportHash(body)`, `dataHash(bars)` | The hashes of the app. |
 | `luckBar(attempts)` | max(1, sqrt(2 ln N)), with 4 decimals. |
 | `signals(bars, s)`, `simulate(...)` | The parts of the engine. |
 | `RULES`, `starters`, `starter(id)`, `ENGINE`, `SPLIT` | Rules, starter strategies and constants. |
@@ -163,7 +163,7 @@ Stability: 0 of 4 neighbours with a score above 0, worst score -0.52
 npm test
 ```
 
-The tests compare report hashes and search results with the studio engine on the same bars.
+The tests compare report hashes and search results with the app engine on the same bars.
 
 ## License
 
