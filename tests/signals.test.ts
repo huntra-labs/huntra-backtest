@@ -54,3 +54,19 @@ test("reversion does not look ahead", () => {
   assert.deepEqual(signals(bars, r).slice(0, 2000), signals(bars.map((x, i) => (i < 2000 ? x : { ...x, c: 1 })), r).slice(0, 2000));
   assert.ok(signals(bars, r).some((v) => v !== 0));
 });
+
+test("funding fade goes short when longs pay a high rate and long when shorts pay", () => {
+  const f = { ...s, kind: "funding" as const, p: [4, 10] }, high = 0.2 / 8760;
+  const bars = [...Array(8).fill(high), ...Array(8).fill(-high), ...Array(8).fill(0)].map((x, i) => ({ t: i * 3600, o: 1, h: 1, l: 1, c: 1, f: x }));
+  const x = signals(bars, f);
+  assert.deepEqual(x.slice(0, 4), [0, 0, 0, 0]);
+  assert.equal(x[7], -1);
+  assert.equal(x[15], 1);
+  assert.equal(x[23], 0);
+});
+
+test("funding fade does not look ahead", () => {
+  const f = { ...s, kind: "funding" as const, p: [24, 5] }, bars = walk(3000);
+  assert.deepEqual(signals(bars, f).slice(0, 2000), signals(bars.map((x, i) => (i < 2000 ? x : { ...x, f: 1 })), f).slice(0, 2000));
+  assert.ok(signals(bars, f).some((v) => v !== 0));
+});

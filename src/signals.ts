@@ -24,6 +24,10 @@ export function signals(bars: Bar[], s: Strategy): number[] {
       const x = (up + down ? (100 * up) / (up + down) : 50) - 50, was = out[i - 1];
       out[i] = x <= -b ? 1 : x >= b ? -1 : (was > 0 && x >= 0) || (was < 0 && x <= 0) ? 0 : was;
     }
+  } else {
+    // Funding fade. `b` is a yearly % level, changed to a level for each bar.
+    const level = b / 100 / (8760 / s.hours); let sum = 0;
+    for (let i = 0; i < n; i++) { sum += bars[i].f - (i >= a ? bars[i - a].f : 0); if (i < a) continue; const m = sum / a; out[i] = m > level ? -1 : m < -level ? 1 : 0; }
   }
   // The side setting removes the directions that the strategy must not trade.
   return out.map((x) => ((x > 0 && s.side === "short") || (x < 0 && s.side === "long") ? 0 : x));
