@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { simulate } from "../src/simulate.ts";
+import { simulate, type Trade } from "../src/simulate.ts";
 import type { Strategy } from "../src/strategy.ts";
 import type { Bar } from "../src/types.ts";
 
@@ -41,4 +41,22 @@ test("the curve has one point for each bar and the hold return is buy and hold",
   assert.equal(r.curve.length, 3);
   near(r.result.hold, -0.1);
   assert.equal(r.result.trades, 0);
+});
+
+test("the trade list has each closed trade with its reason", () => {
+  const list: Trade[] = [];
+  const bars = [bar(0, 100, 100), bar(1, 100, 110), bar(2, 110, 100), bar(3, 100, 90), bar(4, 90, 95)];
+  const r = simulate(bars, [1, -1, -1, 1, 1], 0, 5, s, 0, 0.03, list).result;
+  assert.equal(list.length, r.trades);
+  assert.deepEqual(list.map((x) => [x.side, x.openT / 3600, x.closeT / 3600, x.reason]), [[1, 1, 2, "signal"], [-1, 2, 4, "signal"], [1, 4, 4, "end"]]);
+  near(list[0].pnl, 0.1);
+  assert.deepEqual(simulate(bars, [1, -1, -1, 1, 1], 0, 5, s, 0, 0.03), { ...simulate(bars, [1, -1, -1, 1, 1], 0, 5, s, 0, 0.03, []) });
+});
+
+test("the trade list shows a liquidation and a drawdown stop", () => {
+  const a: Trade[] = [], b: Trade[] = [];
+  simulate([bar(0, 100, 100), bar(1, 100, 88), bar(2, 88, 120)], [1, 1, 1], 0, 3, { ...s, leverage: 10 }, 0, 0.03, a);
+  simulate([bar(0, 100, 100), bar(1, 100, 80), bar(2, 80, 80), bar(3, 80, 200)], [1, 1, 1, 1], 0, 4, { ...s, maxDrawdown: 15 }, 0, 0.03, b);
+  assert.equal(a[0].reason, "liquidation");
+  assert.equal(b[0].reason, "drawdown");
 });
