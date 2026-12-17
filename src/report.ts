@@ -1,7 +1,7 @@
 import { sha256 } from "./hash.ts";
 import { resample } from "./resample.ts";
 import { signals } from "./signals.ts";
-import { round, simulate, type Result, type Run } from "./simulate.ts";
+import { round, simulate, type Result, type Run, type Trade } from "./simulate.ts";
 import { parse, strategyHash, type Strategy } from "./strategy.ts";
 import type { Bar, Data, Hex } from "./types.ts";
 
@@ -24,13 +24,14 @@ export const reportHash = (body: Omit<Report, "hash">) => sha256(JSON.stringify(
 
 /**
  * Runs one strategy on the data. `attempts` is the number of versions that the builder tried, the failed ones too.
- * Returns the report, the runs on seen and unseen data, and the bars at the strategy resolution.
+ * Returns the report, the runs on seen and unseen data, the bars at the strategy resolution and the closed trades.
  */
-export function backtest(data: Data, strategy: Strategy, attempts: number): { report: Report; seen: Run; unseen: Run; bars: Bar[] } {
+export function backtest(data: Data, strategy: Strategy, attempts: number): { report: Report; seen: Run; unseen: Run; bars: Bar[]; trades: { seen: Trade[]; unseen: Trade[] } } {
   const s = parse(strategy);
   if (s.leverage > data.market.maxLeverage) throw new Error(`${data.market.symbol} permits ${data.market.maxLeverage}x leverage or less.`);
   const bars = resample(data.bars, s.hours), cut = Math.floor(bars.length * SPLIT), sig = signals(bars, s), { feeBps, maintenance } = data.market;
-  const seen = simulate(bars, sig, 0, cut, s, feeBps, maintenance), unseen = simulate(bars, sig, cut, bars.length, s, feeBps, maintenance);
+  const trades = { seen: [] as Trade[], unseen: [] as Trade[] };
+  const seen = simulate(bars, sig, 0, cut, s, feeBps, maintenance, trades.seen), unseen = simulate(bars, sig, cut, bars.length, s, feeBps, maintenance, trades.unseen);
   const a = seen.result, b = unseen.result, bar = luckBar(attempts), pct = (x: number) => `${(x * 100).toFixed(1)}%`;
   const checks: Check[] = [
     { name: "Enough trades", ok: a.trades + b.trades >= 30 && b.trades >= 8, text: `${a.trades + b.trades} trades, ${b.trades} on unseen data. Minimum: 30 and 8.` },
@@ -40,5 +41,5 @@ export function backtest(data: Data, strategy: Strategy, attempts: number): { re
     { name: "Better than luck", ok: b.score >= bar, text: `Score ${b.score.toFixed(2)}. The bar for ${attempts} ${attempts === 1 ? "attempt" : "attempts"} is ${bar.toFixed(2)}.` },
   ];
   const body = { engine: ENGINE, market: data.market.symbol, from: data.from, split: bars[cut].t, to: data.to, dataHash: data.hash, strategyHash: strategyHash(s), attempts, costs: { feeBps, slippageBps: s.slippageBps, funding: "hourly, from Lighter" as const }, seen: a, unseen: b, luckBar: bar, checks, passed: checks.every((c) => c.ok) };
-  return { report: { ...body, hash: reportHash(body) }, seen, unseen, bars };
+  return { report: { ...body, hash: reportHash(body) }, seen, unseen, bars, trades };
 }
