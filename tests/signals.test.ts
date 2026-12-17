@@ -38,3 +38,19 @@ test("breakout does not look ahead", () => {
   assert.deepEqual(signals(bars, b).slice(0, 2000), signals(bars.map((x, i) => (i < 2000 ? x : { ...x, h: 1, l: 1, c: 1 })), b).slice(0, 2000));
   assert.ok(signals(bars, b).some((v) => v !== 0));
 });
+
+test("reversion buys after a fall, sells after a rise and exits at 50", () => {
+  const r = { ...s, kind: "reversion" as const, p: [4, 20] };
+  const prices = [...Array(12).fill(100), 99, 98, 97, 96, 97, 98, 99, 100, 101, 102, 103, 104, 103];
+  const bars = prices.map((c, i) => ({ t: i * 3600, o: c, h: c, l: c, c, f: 0 }));
+  const x = signals(bars, r);
+  assert.equal(x[15], 1);
+  assert.ok(x.slice(17).includes(0));
+  assert.equal(x[23], -1);
+});
+
+test("reversion does not look ahead", () => {
+  const r = { ...s, kind: "reversion" as const, p: [14, 22] }, bars = walk(3000);
+  assert.deepEqual(signals(bars, r).slice(0, 2000), signals(bars.map((x, i) => (i < 2000 ? x : { ...x, c: 1 })), r).slice(0, 2000));
+  assert.ok(signals(bars, r).some((v) => v !== 0));
+});

@@ -15,6 +15,15 @@ export function signals(bars: Bar[], s: Strategy): number[] {
       const [h, l] = range(i, a), [xh, xl] = range(i, b), c = bars[i].c, was = out[i - 1];
       out[i] = c > h ? 1 : c < l ? -1 : (was > 0 && c < xl) || (was < 0 && c > xh) ? 0 : was;
     }
+  } else if (s.kind === "reversion") {
+    // Wilder RSI of period `a`. Wait for 3 periods so that the average is stable.
+    let up = 0, down = 0;
+    for (let i = 1; i < n; i++) {
+      const d = bars[i].c - bars[i - 1].c; up += (Math.max(d, 0) - up) / a; down += (Math.max(-d, 0) - down) / a;
+      if (i < a * 3) continue;
+      const x = (up + down ? (100 * up) / (up + down) : 50) - 50, was = out[i - 1];
+      out[i] = x <= -b ? 1 : x >= b ? -1 : (was > 0 && x >= 0) || (was < 0 && x <= 0) ? 0 : was;
+    }
   }
   // The side setting removes the directions that the strategy must not trade.
   return out.map((x) => ((x > 0 && s.side === "short") || (x < 0 && s.side === "long") ? 0 : x));
