@@ -23,3 +23,18 @@ test("trend does not look ahead", () => {
   const bars = walk(3000), a = signals(bars, s), b = signals(bars.map((x, i) => (i < 2000 ? x : { ...x, c: 1 })), s);
   assert.deepEqual(a.slice(0, 2000), b.slice(0, 2000));
 });
+
+test("breakout goes long above the range and exits below the exit range", () => {
+  const b = { ...s, kind: "breakout" as const, p: [10, 5] };
+  const flat = Array.from({ length: 20 }, (_, i) => ({ t: i * 3600, o: 100, h: 101, l: 99, c: 100, f: 0 }));
+  const hold = Array.from({ length: 4 }, (_, i) => ({ t: (21 + i) * 3600, o: 102, h: 103, l: 101, c: 102, f: 0 }));
+  const bars = [...flat, { t: 20 * 3600, o: 100, h: 103, l: 100, c: 102, f: 0 }, ...hold, { t: 25 * 3600, o: 102, h: 102, l: 99.5, c: 99.8, f: 0 }];
+  const x = signals(bars, b);
+  assert.deepEqual(x.slice(19), [0, 1, 1, 1, 1, 1, 0]);
+});
+
+test("breakout does not look ahead", () => {
+  const b = { ...s, kind: "breakout" as const, p: [50, 20] }, bars = walk(3000);
+  assert.deepEqual(signals(bars, b).slice(0, 2000), signals(bars.map((x, i) => (i < 2000 ? x : { ...x, h: 1, l: 1, c: 1 })), b).slice(0, 2000));
+  assert.ok(signals(bars, b).some((v) => v !== 0));
+});
