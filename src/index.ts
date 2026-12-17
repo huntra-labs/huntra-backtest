@@ -6,5 +6,6 @@ export { backtest, ENGINE, SPLIT, luckBar, reportHash, type Check, type Report }
 export { search, gridSearch } from "./search.ts";
 export { starters, starter } from "./starters.ts";
 export { curveCsv, tradesCsv } from "./export.ts";
+export { walkForward, type Fold } from "./walk.ts";
 export { resample } from "./resample.ts";
 export { dataHash, sha256 } from "./hash.ts";
